@@ -1,7 +1,9 @@
 package dao;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Scanner;
 
 import dto.accountbookdto;
@@ -392,51 +394,74 @@ public class accountdao implements accountdaoinfo{
 	}
 	
 	public int[] serchmonth2(int day, int day2) {
-		int index = -1;
-		int same = 0;
-		int z[] =new int [3];
-		
-		singleton s = singleton.getintstance();
-		int beg=day;
-		for (day=day; day <= day2; day++) {
-		
-		for (int i = 0; i < s.list.size(); i++) {
-			z=s.list.get(i).getDay();
-			if (day==z[1]) {
-				same++;
-			}
-		
-		}
-		}
-		int a[] = new int[same];
-		same = 0;
-		for (day=beg = 0; day < day2; day++) {
-		for (int i = 0; i < s.list.size(); i++) {
-			z=s.list.get(i).getDay();
-	
-			if (day==z[1]) {
-				index = i;
-				
-				a[same] = index;
-				same++;
-			}
-		
-		}
-		}
-		System.out.println("찾으시는 날짜로는" + a.length + "건");
-		int sum=0;
-		day=beg;
-		for (int i = 0; i < a.length; i++) {
-			int b[]=new int [2];
-			b=s.list.get(a[i]).getSuip();
-			sum=sum+(b[0]-b[1]);
-			System.out.print(s.list.get(a[i]));
-			System.out.println((i+1)+"번");
-			
-		}System.out.println("총수익은"+sum);
-		
-		return a;
-	
+
+	    singleton s = singleton.getintstance();
+	    int[] z;
+
+	    int begin = day;
+
+	    // 1) 날짜 범위 내에서 개수 세기
+	    int count = 0;
+	    for (int d = begin; d <= day2; d++) {
+	        for (int i = 0; i < s.list.size(); i++) {
+	            z = s.list.get(i).getDay();   // [year, month, day]
+	            if (d == z[1]) {              // z[1] = month 이 맞는 구조라고 가정
+	                count++;
+	            }
+	        }
+	    }
+
+	    // 2) 개수만큼 배열 생성 후 저장
+	    int[] a = new int[count];
+	    int idx = 0;
+
+	    for (int d = begin; d <= day2; d++) {
+	        for (int i = 0; i < s.list.size(); i++) {
+	            z = s.list.get(i).getDay();
+	            if (d == z[1]) {
+	                a[idx++] = i;
+	            }
+	        }
+	    }
+
+	    System.out.println("찾으시는 날짜로는 " + a.length + "건");
+
+	    // ★★★ 3) 월별 수익 계산용 Map 추가 ★★★
+	    Map<Integer, Integer> monthProfit = new HashMap<>();
+
+	    // 4) 전체 수익 계산 + 월별 수익 자동 누적
+	    int sum = 0;
+
+	    for (int i = 0; i < a.length; i++) {
+
+	        int[] dayInfo = s.list.get(a[i]).getDay();   // [0]=year,[1]=month,[2]=day
+	        int month = dayInfo[1];
+
+	        int[] b = s.list.get(a[i]).getSuip();        // [0] 수입, [1] 지출
+	        int profit = b[0] - b[1];
+
+	        sum += profit;
+
+	        // ★ 월별 누적 (없으면 0으로 넣고, 있으면 누적)
+	        monthProfit.put(month, monthProfit.getOrDefault(month, 0) + profit);
+
+	        // 기존 출력
+	        System.out.print(s.list.get(a[i]));
+	        System.out.println((i + 1) + "번");
+	    }
+
+	    // ★★★ 월별 수익 출력 ★★★
+	    System.out.println("===== 월별 수익 =====");
+	    for (int month : monthProfit.keySet()) {
+	        System.out.println(month + "월 : " + monthProfit.get(month) + "원");
+	    }
+
+	    System.out.println("====================");
+
+	    // 전체 총수익
+	    System.out.println("총수익은 " + sum + "원");
+
+	    return a;
 	}
 	
 	

@@ -41,7 +41,11 @@ public int[] getSuip() {
 	return suip;
 }
 
-
+public int getSuip1() {
+	int result;
+	result=suip[0]-suip[1];
+	return result;
+}
 
 public void setSuip(int[] suip) {
 	this.suip = suip;

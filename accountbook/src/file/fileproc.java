@@ -34,7 +34,6 @@ public class fileproc {
 	public boolean  sero() {
 		boolean a=file.exists();
 		return a;
-		
 	}
 	
 	public void fileLoad() throws Exception {
